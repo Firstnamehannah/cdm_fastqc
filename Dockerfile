@@ -27,7 +27,18 @@
 #   - Must NOT hardlink between input and output directories
 #
 # =============================================================================
+# Option A: wrap the WILDS image used by the ww-fastqc module.
+FROM getwilds/fastqc:0.12.1@sha256:2992f476853dcd493ed435cd30947e9b94a1cfdc4a45bee44bb5c43362d48c37
 
-FROM replaceme/tool:version
+# FastQC exits 0 for missing inputs, so a small wrapper checks inputs and reports.
+COPY fastqc_run.sh /usr/local/bin/fastqc_run
+RUN chmod 755 /usr/local/bin/fastqc_run
 
-ENTRYPOINT ["tool-command"]
+# CTS requires non-root. Ubuntu 24.04 already has uid 1000 ("ubuntu"), so reuse it.
+# CTS only allows writes to /out and temp, so HOME (and Java's temp files) go to /tmp.
+RUN id -u 1000 >/dev/null 2>&1 || useradd --create-home --uid 1000 cts
+ENV HOME=/tmp
+WORKDIR /tmp
+USER 1000
+
+ENTRYPOINT ["fastqc_run"]
