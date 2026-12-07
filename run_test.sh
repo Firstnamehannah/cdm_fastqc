@@ -22,13 +22,14 @@ run() {   # run <args...>; prints the last line and the exit code
 reports() { ls "$OUT" | tr '\n' ' '; echo; }
 
 echo "== 1. Paired-end (R1 + R2) → two reports"
-run "/in/$R1" "/in/$R2"
-echo "   $(reports)"
+mkdir -p "$OUT/paired" && chmod 777 "$OUT/paired"
+T=paired run "/in/$R1" "/in/$R2"
+echo "   $(ls "$OUT/paired" | tr '\n' ' ')"
 
 echo "== 2. Single-end (R1 only) with extra options → one report"
-rm -f "$OUT"/*
-run THREADS=1 EXTRA_ARGS="--nogroup" "/in/$R1"
-echo "   $(reports)"
+mkdir -p "$OUT/single" && chmod 777 "$OUT/single"
+T=single run THREADS=1 EXTRA_ARGS="--nogroup" "/in/$R1"
+echo "   $(ls "$OUT/single" | tr '\n' ' ')"
 
 echo "== 3. Error checks (each should fail with exit 2 and a clear message)"
 run                                    # no files
