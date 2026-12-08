@@ -16,7 +16,7 @@ else
 fi
 
 run() {   # run <args...>; prints the last line and the exit code
-  docker run --rm --user 1000 -v "$PWD/test_in:/in:ro" -v "$OUT:/out" "$IMG" "$@" 2>&1 | tail -1
+  docker run --rm --user 1000 -v "$PWD/test_in:/in:ro" -v "$OUT/${T:-.}:/out" "$IMG" "$@" 2>&1 | tail -1
   echo "   exit: ${PIPESTATUS[0]}"
 }
 reports() { ls "$OUT" | tr '\n' ' '; echo; }
