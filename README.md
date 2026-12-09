@@ -22,7 +22,7 @@ FastQC can run as a single command, but it exits 0 when an input file is missing
 
 ```python
 job = tscli.submit_job(
-    "ghcr.io/firstnamehannah/cdm_fastqc:0.1.0@sha256:<DIGEST>",
+    "ghcr.io/firstnamehannah/cdm_fastqc:0.1.0@sha256:f2906237a030531505be9550b0fa014ce39ba03a7f2ae61153d5e6c881c160ec",
     [
         "cts/io/<YOUR_USERNAME>/rnaseq/reads/sample1_R1.fastq.gz",
         "cts/io/<YOUR_USERNAME>/rnaseq/reads/sample1_R2.fastq.gz",
