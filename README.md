@@ -47,9 +47,9 @@ Input files must be in MinIO with CRC64NVME checksums (`aws s3 cp ... --checksum
 
 **Paired-end data:** pass both R1 and R2. FastQC reports on each file separately, as the module does, so R1 and R2 each get their own report.
 
-**Resources:** each thread processes one file and uses about 512 MB. By default the wrapper uses one thread per file, up to the number of CPUs. The module's defaults (2 CPUs, 4 GB) suit files under about 1 GB; for files over 5 GB, use 4 CPUs and 8 GB.
+**Resources:** FastQC uses one thread per file, and each thread needs about 512 MB of memory. The wrapper runs one thread by default, so files are processed one at a time. To process several at once, set `--threads` to the same number as `cpus`. For files under about 1 GB, 2 CPUs and 4 GB of memory are enough; for files over 5 GB, use 4 CPUs and 8 GB.
 
-**Optional module inputs:** the module's `adapters`, `limits` and `contaminants` files map to FastQC's `--adapters`, `--limits` and `--contaminants` options. They can be passed with `EXTRA_ARGS`, but the file has to be inside the container, so they are not set up for CTS yet.
+**Optional module inputs:** the module's `adapters`, `limits` and `contaminants` files map to FastQC's `--adapters`, `--limits` and `--contaminants` options. The wrapper does not accept them yet.
 
 ## Output
 

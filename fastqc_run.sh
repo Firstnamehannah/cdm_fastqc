@@ -9,10 +9,10 @@
 #   fastqc_run <file.fastq[.gz]> [more files...]    → /out/<name>_fastqc.{html,zip}
 #   fastqc_run fastqc <args...>                     runs fastqc directly
 #
-# Settings, as KEY=VALUE arguments before the files (or environment variables):
-#   THREADS     files processed in parallel (default: number of files, at most the CPUs)
-#   OUT_DIR     output folder (default /out, the CTS output mount)
-#   EXTRA_ARGS  more fastqc options, e.g. "--nogroup --kmers 7"
+# Options, before the files:
+#   --threads N   files processed in parallel (default 1; match the job's CPUs)
+#   --kmers N     k-mer length, 2 to 10
+#   --nogroup     show every base separately in the plots
 #
 # Additions to the module, for CTS: FastQC exits 0 when an input is missing, and
 # writes a report for an empty file, so the job would look successful. This wrapper
@@ -25,7 +25,7 @@ usage="usage: fastqc_run [--threads N] [--kmers N] [--nogroup] <file.fastq[.gz]>
 
 [[ "${1:-}" == fastqc ]] && { shift; exec fastqc "$@"; }
 
-# KEY=VALUE settings before the files.
+# # Options before the files. Only these are allowed.
 options=()
 while [[ "${1:-}" == -* ]]; do
     case "$1" in
