@@ -28,7 +28,7 @@ echo "   $(ls "$OUT/paired" | tr '\n' ' ')"
 
 echo "== 2. Single-end (R1 only) with extra options → one report"
 mkdir -p "$OUT/single" && chmod 777 "$OUT/single"
-T=single run THREADS=1 EXTRA_ARGS="--nogroup" "/in/$R1"
+T=single run --threads 1 --nogroup "/in/$R1"
 echo "   $(ls "$OUT/single" | tr '\n' ' ')"
 
 echo "== 3. Error checks (each should fail with exit 2 and a clear message)"

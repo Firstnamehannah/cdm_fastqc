@@ -32,8 +32,8 @@ job = tscli.submit_job(
     declobber=True,
     output_mount_point="/out",
     args=[
-        # "THREADS=2",                   # optional: files processed in parallel
-        # "EXTRA_ARGS=--nogroup",        # optional: more fastqc options
+        "--threads", "2",       # match the cpus number below
+        # "--nogroup",          # optional
         tscli.insert_files(),
     ],
     num_containers=1,                    # FastQC handles each file on its own, so any number works

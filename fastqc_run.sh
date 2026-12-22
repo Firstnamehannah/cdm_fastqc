@@ -21,14 +21,22 @@ set -euo pipefail
 
 log() { echo "[fastqc_run] $*" >&2; }
 die() { echo "error: $*" >&2; exit 2; }
-usage="usage: fastqc_run [THREADS=n] [EXTRA_ARGS=\"...\"] <file.fastq[.gz]>... | fastqc_run fastqc <args>"
+usage="usage: fastqc_run [--threads N] [--kmers N] [--nogroup] <file.fastq[.gz]>... | fastqc_run fastqc <args>"
 
 [[ "${1:-}" == fastqc ]] && { shift; exec fastqc "$@"; }
 
 # KEY=VALUE settings before the files.
-while [[ "${1:-}" =~ ^[A-Z][A-Z0-9_]*= ]]; do export "${1?}"; shift; done
+options=()
+while [[ "${1:-}" == -* ]]; do
+    case "$1" in
+        --threads) THREADS="${2:-}"; shift 2 || die "--threads needs a number" ;;
+        --kmers)   options+=(--kmers "${2:-}"); shift 2 || die "--kmers needs a number" ;;
+        --nogroup) options+=(--nogroup); shift ;;
+        *)         die "unknown option: $1" ;;
+    esac
+done
 OUT_DIR="${OUT_DIR:-/out}"
-EXTRA_ARGS="${EXTRA_ARGS:-}"
+
 
 (( $# > 0 )) || { echo "$usage" >&2; die "no input files given"; }
 
@@ -48,14 +56,11 @@ for f in "$@"; do
     seen[$r]="$f"
 done
 
-cpus="$(nproc)"
-THREADS="${THREADS:-$(( $# < cpus ? $# : cpus ))}"
+THREADS="${THREADS:-1}"
 mkdir -p "$OUT_DIR"
 
 log "running FastQC on $# file(s) with $THREADS thread(s)"
-# EXTRA_ARGS is split into words on purpose.
-# shellcheck disable=SC2086
-fastqc --outdir "$OUT_DIR" --threads "$THREADS" $EXTRA_ARGS "$@" \
+fastqc --outdir "$OUT_DIR" --threads "$THREADS" "${options[@]}" "$@" \
     || die "fastqc failed (exit $?); see the messages above"
 
 # FastQC reports most failures but still exits 0 for some, so check every report.
@@ -65,4 +70,11 @@ for f in "$@"; do
     [[ -s "$OUT_DIR/$r.zip" && -s "$OUT_DIR/$r.html" ]] || missing+=("$f")
 done
 (( ${#missing[@]} == 0 )) || die "no report for: ${missing[*]}"
+
+for f in "$@"; do
+    r="$(report_name "$f")"
+    total="$(unzip -p "$OUT_DIR/$r.zip" '*/fastqc_data.txt' | awk -F'\t' '$1 == "Total Sequences" {print $2}')"
+    [[ "$total" =~ ^[1-9][0-9]*$ ]] || die "FastQC found no reads in: $f"
+done
+
 log "done: ${#seen[@]} report(s) in $OUT_DIR"
